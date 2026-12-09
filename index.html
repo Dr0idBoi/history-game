@@ -33,7 +33,7 @@ h2 {font-size:clamp(31px,4.2vw,56px);letter-spacing:-.04em} h3 {font-size:25px} 
 .setupsection legend {padding:0 12px 0 0;font:25px var(--serif)} .fieldgrid {display:grid;grid-template-columns:2fr 1fr;gap:12px}
 .field {display:block;min-width:0}.field span,.fieldtitle {display:block;font-size:13px;font-weight:650;margin-bottom:6px}
 .field input,.field select {border:1px solid #8a8477;background:var(--white);border-radius:0;width:100%;padding:11px;min-height:48px}
-.fieldtitle {margin-top:16px}.covers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.fieldtitle {margin-top:16px}.covers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .cover {display:grid;justify-items:center;gap:8px;min-height:83px;padding:12px 5px 8px;background:transparent;border:1px solid var(--line);font-size:13px;line-height:1.2}
 .cover img {width:31px;height:31px;object-fit:contain}.cover:hover {border-color:var(--ink)}
 .cover[aria-pressed=true] {outline:2px solid var(--pub);outline-offset:-2px;background:#dfe7df;font-weight:700}
@@ -77,7 +77,7 @@ h2 {font-size:clamp(31px,4.2vw,56px);letter-spacing:-.04em} h3 {font-size:25px} 
 <body>
 <header class="mast"><div class="wrap"><div class="mastline"><span>История отечественной журналистики</span><span>Петербург, 1830-е</span></div><div class="titleline"><h1>Цена слова</h1><p class="subtitle">Издатель или литератор?<br>Четыре раунда, две команды</p></div></div></header>
 <main class="wrap shell" id="app"><noscript>Для игры необходимо включить JavaScript.</noscript></main>
-<footer class="wrap foot"><details><summary>Источники и условности игры</summary><p>Учебная лекция «Торговое направление»; А. В. Западов, «История русской журналистики XVIII–XIX веков»; Л. И. Рублёва, «История отечественной журналистики XVIII–XIX веков»; курс Г. И. Щербаковой «Торговая журналистика».</p><p>Ситуации реконструированы. Баллы условны; игра не является точной экономической моделью.</p></details><span>Эмблемы: <a href="https://fontawesome.com/" target="_blank" rel="noopener">Font Awesome Free</a>, <a href="assets/LICENSE.md">CC BY 4.0</a></span></footer>
+<footer class="wrap foot"><details><summary>Источники и условности игры</summary><p>Учебная лекция «Торговое направление»; А. В. Западов, «История русской журналистики XVIII–XIX веков»; Л. И. Рублёва, «История отечественной журналистики XVIII–XIX веков»; курс Г. И. Щербаковой «Торговая журналистика».</p><p>Ситуации реконструированы. Баллы условны; игра не является точной экономической моделью.</p></details><span>Эмблемы встроены в файл · перо, книга, лира</span></footer>
 <script>
 'use strict';
 const ROUNDS=[
@@ -101,17 +101,24 @@ const ROUNDS=[
 ];
 const LABELS=['Деньги','Подписчики','Репутация','Гонорары','Свобода','Репутация'];
 const INITIAL=[65,40,50,0,55,50];
-const KEY='price-of-word-team-v1';
-const EMBLEMS=[['Перо','feather'],['Газета','newspaper'],['Книга','book-open'],['Перо и чернила','pen-nib']];
+const KEY='price-of-word-team-v2';
+const EMBLEMS=[['Перо','feather'],['Книга','book'],['Лира','lyre']];
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function emblem(i){return `<img src="assets/${EMBLEMS[i][1]}.svg" width="40" height="40" alt="">`}
-function blank(){return {phase:'setup',round:0,config:{pub:'',kind:'Газета',author:'',emblem:0,authorEmblem:3},history:[],pending:null,values:INITIAL.slice(),last:[0,0,0,0,0,0]}}
+function emblem(i,size=40){
+  const type=(EMBLEMS[i]&&EMBLEMS[i][1])||'feather';
+  const s=String(size);
+  const common=`width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"`;
+  if(type==='book') return `<svg ${common}><path d="M11 14.5C11 11.46 13.46 9 16.5 9H31.5C35.76 9 39.42 10.75 42 14.03C44.58 10.75 48.24 9 52.5 9H53V50H52.5C48.05 50 44.44 51.75 42 55C39.56 51.75 35.95 50 31.5 50H16.5C13.46 50 11 47.54 11 44.5V14.5Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M42 14V55" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M17 18H30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17 24H28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M47 18H50" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+  if(type==='lyre') return `<svg ${common}><path d="M23 12C22.5 17.8 19.4 23.4 15 27.2C10.4 31.1 9 35.9 9 40.5C9 48.5 15.5 55 23.5 55H40.5C48.5 55 55 48.5 55 40.5C55 35.9 53.6 31.1 49 27.2C44.6 23.4 41.5 17.8 41 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 12C23 8.69 25.69 6 29 6C31.08 6 32 7.25 32 8.8C32 7.25 32.92 6 35 6C38.31 6 41 8.69 41 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 18L26 44" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M32 16V44" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M40 18L38 44" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M20 49H44" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  return `<svg ${common}><path d="M45.7 9C31 12.2 19.3 25.4 17.3 40.3L13.8 41.3C11.7 41.9 10.1 43.4 9.3 45.4L7 50.8L12.4 48.5C14.4 47.7 15.9 46.1 16.5 44L17.5 40.5C32.4 38.5 45.6 26.8 48.8 12.1L49.8 7.4L45.7 9Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M21 36L14 29" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M24.5 28.5L18 22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M28.5 21L22 14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+function blank(){return {phase:'setup',round:0,config:{pub:'',kind:'Газета',author:'',emblem:0,authorEmblem:2},history:[],pending:null,values:INITIAL.slice(),last:[0,0,0,0,0,0]}}
 function clamp(x){return Math.max(0,Math.min(100,x))}
 function change(values,delta){return values.map((x,i)=>i===0?x+delta[i]:i===3?Math.max(0,x+delta[i]):clamp(x+delta[i]))}
 function actual(before,after){return after.map((v,i)=>v-before[i])}
 function apply(delta){let before=s.values;s.values=change(before,delta);s.last=actual(before,s.values);return s.last.slice()}
-function valid(t){return t&&['setup','pub','author','roundend','final'].includes(t.phase)&&Number.isInteger(t.round)&&t.round>=0&&t.round<4&&t.config&&typeof t.config.pub==='string'&&typeof t.config.author==='string'&&['Газета','Журнал'].includes(t.config.kind)&&[0,1,2,3].includes(t.config.emblem)&&[0,1,2,3].includes(t.config.authorEmblem)&&Array.isArray(t.values)&&t.values.length===6&&t.values.every(Number.isFinite)&&Array.isArray(t.last)&&t.last.length===6&&Array.isArray(t.history)&&t.history.length<=4&&(t.phase!=='author'||(t.pending&&[0,1,2].includes(t.pending.choice)))&&(t.phase!=='roundend'||t.history.length===t.round+1)}
+function valid(t){return t&&['setup','pub','author','roundend','final'].includes(t.phase)&&Number.isInteger(t.round)&&t.round>=0&&t.round<4&&t.config&&typeof t.config.pub==='string'&&typeof t.config.author==='string'&&['Газета','Журнал'].includes(t.config.kind)&&[0,1,2].includes(t.config.emblem)&&[0,1,2].includes(t.config.authorEmblem)&&Array.isArray(t.values)&&t.values.length===6&&t.values.every(Number.isFinite)&&Array.isArray(t.last)&&t.last.length===6&&Array.isArray(t.history)&&t.history.length<=4&&(t.phase!=='author'||(t.pending&&[0,1,2].includes(t.pending.choice)))&&(t.phase!=='roundend'||t.history.length===t.round+1)}
 function load(){try{const t=JSON.parse(localStorage.getItem(KEY));if(valid(t))return t}catch(e){}return blank()}
 let s=load(), selected=null, archiveOpen=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
